@@ -396,15 +396,8 @@ pub fn rhai_callback_handler(
     ) {
         Ok(v) => Ok(ScriptValue::from_dynamic(v).map_err(IntoInteropError::into_bms_error)?),
         Err(e) => {
-            if let EvalAltResult::ErrorFunctionNotFound(_, _) = e.unwrap_inner() {
-                trace!(
-                    "Context {} is not subscribed to callback {} with the provided arguments.",
-                    context_key, callback
-                );
-                Ok(ScriptValue::Unit)
-            } else {
-                Err(e.into_bms_error())
-            }
+            // Report all errors (including ErrorFunctionNotFound) so script typos/missing methods are logged.
+            Err(e.into_bms_error())
         }
     }
 }

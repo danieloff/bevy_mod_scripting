@@ -47,6 +47,7 @@ use bevy_asset::AssetPath;
 use bevy_ecs::{
     component::Mutable,
     hierarchy::{ChildOf, Children},
+    message::Message,
     system::Command,
     world::WorldId,
 };
@@ -1342,6 +1343,14 @@ impl WorldAccessGuard<'_> {
     pub fn exit(&self) -> Result<(), InteropError> {
         self.with_global_access(|world| {
             world.write_message(AppExit::Success);
+        })
+    }
+
+    /// Sends a [`Message`] to the world. The message type must be registered with the app (e.g. via `add_message`).
+    /// Scripts can use this to trigger systems that use `MessageReader` or `MessageWriter` for that type.
+    pub fn send_message<M: Message>(&self, message: M) -> Result<(), InteropError> {
+        self.with_global_access(|world| {
+            world.write_message(message);
         })
     }
 }
